@@ -44,11 +44,11 @@ async function sendListingToBale(listing) {
         { timeout: 15000 }
       );
     }
-    logger.info(`آگهی با موفقیت به بله ارسال شد. token=${listing.token}`);
+    logger.info(`Post successfully send to bot. token=${listing.token}`);
     return true;
   } catch (err) {
     const details = err.response ? JSON.stringify(err.response.data) : err.message;
-    logger.error(`خطا در ارسال آگهی به بله (token=${listing.token}): ${details}`);
+    logger.error(`Failed to send to bot (token=${listing.token}): ${details}`);
 
     if (listing.imageUrl) {
       try {
@@ -57,10 +57,10 @@ async function sendListingToBale(listing) {
           { chat_id: config.bale.chatId, text: caption },
           { timeout: 15000 }
         );
-        logger.warn(`ارسال با عکس شکست خورد، اما نسخه متنی برای token=${listing.token} ارسال شد.`);
+        logger.warn(`Failed to send with photo, but text token=${listing.token} was sent.`);
         return true;
       } catch (err2) {
-        logger.error(`ارسال نسخه متنی هم شکست خورد (token=${listing.token}): ${err2.message}`);
+        logger.error(`Failed to send text (token=${listing.token}): ${err2.message}`);
       }
     }
     return false;

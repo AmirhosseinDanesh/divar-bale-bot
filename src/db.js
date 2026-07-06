@@ -32,7 +32,7 @@ function markAsSent(token, title) {
   try {
     insertStmt.run(token, title || null);
   } catch (err) {
-    logger.error(`خطا در ثبت آگهی در دیتابیس (token=${token}): ${err.message}`);
+    logger.error(`Error registering post in database (token=${token}): ${err.message}`);
   }
 }
 

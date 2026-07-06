@@ -6,13 +6,12 @@ const logger = require('./logger');
 async function fetchDivarListings() {
   const body = buildDivarRequestBody();
 
-  logger.info(`ارسال درخواست جستجو به دیوار با فیلترها: ${JSON.stringify(body.search_data.form_data.data)}`);
+  logger.info(`Send a search request to the Divar with filters: ${JSON.stringify(body.search_data.form_data.data)}`);
 
   const response = await axios.post(config.divar.searchUrl, body, {
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      // یک user-agent شبیه مرورگر، برای کاهش احتمال بلاک شدن
       'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
     },
@@ -20,7 +19,7 @@ async function fetchDivarListings() {
   });
 
   const widgets = response.data && response.data.list_widgets ? response.data.list_widgets : [];
-  logger.info(`تعداد ${widgets.length} آیتم در پاسخ دیوار دریافت شد.`);
+  logger.info(`${widgets.length} items received in Divar response.`);
 
   return widgets.filter((w) => w.widget_type === 'POST_ROW');
 }

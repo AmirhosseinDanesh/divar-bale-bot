@@ -3,7 +3,7 @@ require('dotenv').config();
 function requireEnv(name) {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`متغیر محیطی ${name} تنظیم نشده است. فایل .env را بررسی کنید.`);
+    throw new Error(`The environment variable ${name} is not set. Check the .env file.`);
   }
   return value;
 }

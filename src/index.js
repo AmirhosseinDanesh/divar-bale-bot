@@ -10,14 +10,14 @@ function sleep(ms) {
 }
 
 async function runOnce() {
-  logger.info('=== شروع چک کردن آگهی‌های جدید ===');
+  logger.info('=== Start checking for new posts ===');
 
   let widgets;
   try {
     widgets = await fetchDivarListings();
   } catch (err) {
     const details = err.response ? JSON.stringify(err.response.data) : err.message;
-    logger.error(`دریافت لیست آگهی‌ها از دیوار با خطا مواجه شد: ${details}`);
+    logger.error(`An error occurred while retrieving the list of posts from Divar: ${details}`);
     return;
   }
 
@@ -28,17 +28,17 @@ async function runOnce() {
     try {
       listing = parseListing(widget);
     } catch (err) {
-      logger.error(`خطا در پارس کردن یک آگهی: ${err.message}`);
+      logger.error(`Error parsing an post: ${err.message}`);
       continue;
     }
 
     if (!listing) {
-      logger.warn('یک آیتم بدون token نادیده گرفته شد.');
+      logger.warn('An item without a token was ignored..');
       continue;
     }
 
     if (hasBeenSent(listing.token)) {
-      continue; // قبلا ارسال شده
+      continue;
     }
 
     const success = await sendListingToBale(listing);
@@ -47,23 +47,22 @@ async function runOnce() {
       newCount += 1;
     }
 
-    // یک تاخیر کوچک بین پیام‌ها برای جلوگیری از rate-limit شدن توسط بله
     await sleep(700);
   }
 
-  logger.info(`=== پایان چک. تعداد آگهی جدید ارسال‌شده: ${newCount} ===`);
+  logger.info(`=== End of check. Number of new ads submitted: ${newCount} ===`);
 }
 
 async function main() {
-  logger.info('ربات دیوار -> بله راه‌اندازی شد.');
-  logger.info(`زمان‌بندی: ${config.cron.schedule}`);
+  logger.info('Divar Robot -> Bale, it was launched..');
+  logger.info(`Scheduling: ${config.cron.schedule}`);
 
   // یک بار همون لحظه‌ی استارت هم اجرا کن
-  await runOnce().catch((err) => logger.error(`خطای غیرمنتظره در اجرای اولیه: ${err.stack || err.message}`));
+  await runOnce().catch((err) => logger.error(`Unexpected error in initial execution: ${err.stack || err.message}`));
 
   cron.schedule(config.cron.schedule, () => {
     runOnce().catch((err) => {
-      logger.error(`خطای غیرمنتظره در اجرای زمان‌بندی‌شده: ${err.stack || err.message}`);
+      logger.error(`Unexpected error in scheduled execution: ${err.stack || err.message}`);
     });
   });
 }
