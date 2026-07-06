@@ -52,7 +52,7 @@ function buildDivarRequestBody() {
           category: { str: { value: config.divar.category } },
         },
       },
-      query : "کلیک",
+      query : config.divar.query,
       server_payload: {
         '@type': 'type.googleapis.com/widgets.SearchData.ServerPayload',
         additional_form_data: {
