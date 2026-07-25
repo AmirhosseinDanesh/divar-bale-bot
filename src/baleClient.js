@@ -1,19 +1,15 @@
-const axios = require("axios");
-const { config } = require("./config");
-const logger = require("./logger");
+const axios = require('axios');
+const { config } = require('./config');
+const logger = require('./logger');
 
 const apiUrl = `${config.bale.apiBaseUrl}/${config.bale.botToken}`;
 
-const DETAILS_BUTTON_TEXT = "📋 Full post information";
+const DETAILS_BUTTON_TEXT = '📋 Full Details';
 
 function buildCaption(listing) {
-  const locationLine = [
-    listing.cityPersian,
-    listing.districtPersian,
-    listing.address,
-  ]
+  const locationLine = [listing.cityPersian, listing.districtPersian, listing.address]
     .filter(Boolean)
-    .join(" - ");
+    .join(' - ');
 
   return [
     `🏍 ${listing.title}`,
@@ -22,8 +18,9 @@ function buildCaption(listing) {
     `🔗 ${listing.link}`,
   ]
     .filter(Boolean)
-    .join("\n");
+    .join('\n');
 }
+
 
 function buildDetailsKeyboard(token) {
   return {
@@ -45,23 +42,20 @@ async function sendListingToBale(listing) {
           caption,
           reply_markup: replyMarkup,
         },
-        { timeout: 15000 },
+        { timeout: 15000 }
       );
-      logger.info(`Post successfully sent to Bale. token=${listing.token}`);
+      logger.info(`post successfully sent to bale. token=${listing.token}`);
       const msg = res.data && res.data.result;
       return {
         success: true,
         chatId: msg ? msg.chat.id : config.bale.chatId,
         messageId: msg ? msg.message_id : null,
-        messageType: "photo",
+        messageType: 'photo',
       };
     } catch (err) {
-      const details = err.response
-        ? JSON.stringify(err.response.data)
-        : err.message;
-      logger.error(
-        `Error sending post photo to Bale (token=${listing.token}): ${details}`,
-      );
+      const details = err.response ? JSON.stringify(err.response.data) : err.message;
+      logger.error(`Error sending post photo to bale (token=${listing.token}): ${details}`);
+      // اگر ارسال با عکس شکست خورد، به‌عنوان متن ساده امتحان کن
     }
   }
 
@@ -73,25 +67,19 @@ async function sendListingToBale(listing) {
         text: caption,
         reply_markup: replyMarkup,
       },
-      { timeout: 15000 },
+      { timeout: 15000 }
     );
-    logger.info(
-      `The post (text version) was successfully sent to Bale.. token=${listing.token}`,
-    );
+    logger.info(`posts (text version) successfully sent to bale. token=${listing.token}`);
     const msg = res.data && res.data.result;
     return {
       success: true,
       chatId: msg ? msg.chat.id : config.bale.chatId,
       messageId: msg ? msg.message_id : null,
-      messageType: "text",
+      messageType: 'text',
     };
   } catch (err) {
-    const details = err.response
-      ? JSON.stringify(err.response.data)
-      : err.message;
-    logger.error(
-      `Sending the text version also failed.(token=${listing.token}): ${details}`,
-    );
+    const details = err.response ? JSON.stringify(err.response.data) : err.message;
+    logger.error(`Sending the text version also failed. (token=${listing.token}): ${details}`);
     return { success: false };
   }
 }
@@ -105,18 +93,20 @@ async function sendMessage(chatId, text, replyToMessageId) {
         text,
         ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
       },
-      { timeout: 15000 },
+      { timeout: 15000 }
     );
     return true;
   } catch (err) {
-    const details = err.response
-      ? JSON.stringify(err.response.data)
-      : err.message;
+    const details = err.response ? JSON.stringify(err.response.data) : err.message;
     logger.error(`Error sending message to chat_id=${chatId}: ${details}`);
     return false;
   }
 }
 
+/**
+ * تلاش برای ویرایش کپشن یک پیام عکس. این متد در مستندات رسمی بله تایید نشده،
+ * پس با احتیاط صدا زده می‌شه و در صورت شکست false برمی‌گردونه تا فراخوان fallback بزنه.
+ */
 async function tryEditCaption(chatId, messageId, caption, replyMarkup) {
   try {
     await axios.post(
@@ -127,19 +117,13 @@ async function tryEditCaption(chatId, messageId, caption, replyMarkup) {
         caption,
         ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
       },
-      { timeout: 15000 },
+      { timeout: 15000 }
     );
-    logger.info(
-      `Message caption message_id=${messageId} was successfully edited.`,
-    );
+    logger.info(`Message caption message_id=${messageId} successfully edited.`);
     return true;
   } catch (err) {
-    const details = err.response
-      ? JSON.stringify(err.response.data)
-      : err.message;
-    logger.warn(
-      `Unable to edit message caption message_id=${messageId} (may not be supported): ${details}`,
-    );
+    const details = err.response ? JSON.stringify(err.response.data) : err.message;
+    logger.warn(`Could not edit message caption message_id=${messageId} (may not be supported): ${details}`);
     return false;
   }
 }
@@ -154,42 +138,48 @@ async function tryEditText(chatId, messageId, text, replyMarkup) {
         text,
         ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
       },
-      { timeout: 15000 },
+      { timeout: 15000 }
     );
-    logger.info(`Message text message_id=${messageId} was successfully edited.`);
+    logger.info(`متن پیام message_id=${messageId} با موفقیت ویرایش شد.`);
     return true;
   } catch (err) {
-    const details = err.response
-      ? JSON.stringify(err.response.data)
-      : err.message;
-    logger.warn(`Unable to edit message text message_id=${messageId}: ${details}`);
+    const details = err.response ? JSON.stringify(err.response.data) : err.message;
+    logger.warn(`ویرایش متن پیام message_id=${messageId} ممکن نشد: ${details}`);
     return false;
   }
 }
 
+/**
+ * بستن حالت لودینگ دکمه (مثل نمایش چک‌مارک کوتاه در تلگرام). غیرحیاتیه؛
+ * اگر بله این متد رو نداشته باشه فقط لاگ debug می‌زنیم و ادامه می‌دیم.
+ */
 async function answerCallbackQuery(callbackQueryId) {
   try {
     await axios.post(
       `${apiUrl}/answerCallbackQuery`,
       { callback_query_id: callbackQueryId },
-      { timeout: 10000 },
+      { timeout: 10000 }
     );
   } catch (err) {
-    logger.debug(
-      `answerCallbackQuery not supported or returned an error (trivial): ${err.message}`,
-    );
+    logger.debug(`answerCallbackQuery پشتیبانی نشد یا خطا داد (بی‌اهمیت): ${err.message}`);
   }
 }
 
+/**
+ * حذف webhook قبل از شروع polling (طبق توصیه مستندات، جلوی تداخل رو می‌گیره)
+ */
 async function deleteWebhook() {
   try {
     await axios.get(`${apiUrl}/deleteWebhook`, { timeout: 10000 });
-    logger.info("Webhook (if present) removed; polling mode enabled.");
+    logger.info('وب‌هوک (در صورت وجود) حذف شد؛ حالت polling فعاله.');
   } catch (err) {
-    logger.warn(`Webhook removal encountered an error (ignorable): ${err.message}`);
+    logger.warn(`حذف وب‌هوک با خطا مواجه شد (قابل چشم‌پوشی): ${err.message}`);
   }
 }
 
+/**
+ * دریافت آپدیت‌های جدید (long polling). offset باید یکی بیشتر از آخرین update_id پردازش‌شده باشه.
+ */
 async function getUpdates(offset, timeoutSeconds = 30) {
   const res = await axios.get(`${apiUrl}/getUpdates`, {
     params: { offset, timeout: timeoutSeconds },
